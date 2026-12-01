@@ -1,0 +1,1522 @@
+{
+  "datasets": [
+    {
+      "name": "users",
+      "displayName": "users",
+      "queryLines": [
+        "SELECT * FROM workspace.game_recommendation_dev_serving.dashboard_user_summary"
+      ]
+    },
+    {
+      "name": "recommendations",
+      "displayName": "recommendations",
+      "queryLines": [
+        "SELECT * FROM workspace.game_recommendation_dev_serving.dashboard_recommendations ORDER BY dataset_user_id,rank"
+      ]
+    },
+    {
+      "name": "contributions",
+      "displayName": "contributions",
+      "queryLines": [
+        "SELECT * FROM workspace.game_recommendation_dev_serving.dashboard_contributions ORDER BY dataset_user_id,rank,position"
+      ]
+    },
+    {
+      "name": "library",
+      "displayName": "library",
+      "queryLines": [
+        "SELECT *, CASE WHEN purchased=1 THEN 'Sim' ELSE 'Não' END AS purchase_label,\n            CASE WHEN played=1 THEN 'Sim' ELSE 'Não' END AS play_label,\n            CASE WHEN played=1 AND purchased=1 THEN 'Compra + play'\n                 WHEN played=1 THEN 'Play sem registro de compra'\n                 ELSE 'Compra sem registro de play' END AS status\n            FROM workspace.game_recommendation_dev_serving.dashboard_game_library ORDER BY dataset_user_id,hours DESC,game_title"
+      ]
+    },
+    {
+      "name": "ignored",
+      "displayName": "ignored",
+      "queryLines": [
+        "SELECT *, CASE WHEN purchased=1 THEN 'Sim' ELSE 'Não' END AS purchase_label,\n            CASE WHEN played=1 THEN 'Sim' ELSE 'Não' END AS play_label\n            FROM workspace.game_recommendation_dev_serving.dashboard_ignored_library\n            ORDER BY dataset_user_id,hours DESC,source_title"
+      ]
+    },
+    {
+      "name": "hours",
+      "displayName": "hours",
+      "queryLines": [
+        "SELECT * FROM (SELECT dataset_user_id,game_title,hours,\n            row_number() OVER(PARTITION BY dataset_user_id\n                              ORDER BY hours DESC,game_title) AS hours_rank\n            FROM workspace.game_recommendation_dev_serving.dashboard_game_library WHERE played=1) WHERE hours_rank<=15"
+      ]
+    },
+    {
+      "name": "health",
+      "displayName": "health",
+      "queryLines": [
+        "SELECT m.publication_id,m.feature_snapshot_id,m.created_at,\n            get_json_object(metrics_json,'$.model_algorithm') AS model_algorithm,\n            CASE get_json_object(metrics_json,'$.promotion_decision')\n              WHEN 'retain_incumbent' THEN 'Mantida a configuração aprovada'\n              WHEN 'equivalent_refactor' THEN 'Refatoração EASE equivalente'\n              WHEN 'bootstrap' THEN 'Primeiro modelo EASE aprovado'\n              ELSE 'Candidato promovido' END AS promotion_decision,\n            CAST(get_json_object(metrics_json,'$.rows') AS BIGINT) AS recommendations,\n            CAST(get_json_object(metrics_json,'$.users') AS BIGINT) AS users,\n            100*CAST(get_json_object(metrics_json,'$.fallback_fraction') AS DOUBLE) AS fallback_pct,\n            100*CAST(get_json_object(metrics_json,'$.catalog_coverage') AS DOUBLE) AS coverage_pct,\n            100*CAST(get_json_object(metrics_json,'$.excluded_pair_fraction') AS DOUBLE)\n              AS excluded_pct,\n            CAST(get_json_object(metrics_json,'$.confirmation_ndcg_delta') AS DOUBLE) AS ndcg_delta,\n            CAST(get_json_object(metrics_json,'$.confirmation_ndcg_ci_low') AS DOUBLE)\n              AS ndcg_ci_low,\n            CAST(get_json_object(metrics_json,'$.max_score_error') AS DOUBLE) AS max_score_error\n            FROM workspace.game_recommendation_dev_serving.publication_monitoring_versions m\n            JOIN (SELECT DISTINCT publication_id FROM workspace.game_recommendation_dev_serving.user_game_recommendations) r\n            ON m.publication_id=r.publication_id"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "global_filters",
+      "displayName": "Filtros",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layout": [
+        {
+          "widget": {
+            "name": "user_selector",
+            "queries": [
+              {
+                "name": "user_users",
+                "query": {
+                  "datasetName": "users",
+                  "fields": [
+                    {
+                      "name": "dataset_user_id",
+                      "expression": "`dataset_user_id`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "user_recommendations",
+                "query": {
+                  "datasetName": "recommendations",
+                  "fields": [
+                    {
+                      "name": "dataset_user_id",
+                      "expression": "`dataset_user_id`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "user_contributions",
+                "query": {
+                  "datasetName": "contributions",
+                  "fields": [
+                    {
+                      "name": "dataset_user_id",
+                      "expression": "`dataset_user_id`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "user_library",
+                "query": {
+                  "datasetName": "library",
+                  "fields": [
+                    {
+                      "name": "dataset_user_id",
+                      "expression": "`dataset_user_id`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "user_ignored",
+                "query": {
+                  "datasetName": "ignored",
+                  "fields": [
+                    {
+                      "name": "dataset_user_id",
+                      "expression": "`dataset_user_id`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "user_hours",
+                "query": {
+                  "datasetName": "hours",
+                  "fields": [
+                    {
+                      "name": "dataset_user_id",
+                      "expression": "`dataset_user_id`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "dataset_user_id",
+                    "displayName": "Usuário da amostra",
+                    "queryName": "user_users"
+                  },
+                  {
+                    "fieldName": "dataset_user_id",
+                    "displayName": "Usuário da amostra",
+                    "queryName": "user_recommendations"
+                  },
+                  {
+                    "fieldName": "dataset_user_id",
+                    "displayName": "Usuário da amostra",
+                    "queryName": "user_contributions"
+                  },
+                  {
+                    "fieldName": "dataset_user_id",
+                    "displayName": "Usuário da amostra",
+                    "queryName": "user_library"
+                  },
+                  {
+                    "fieldName": "dataset_user_id",
+                    "displayName": "Usuário da amostra",
+                    "queryName": "user_ignored"
+                  },
+                  {
+                    "fieldName": "dataset_user_id",
+                    "displayName": "Usuário da amostra",
+                    "queryName": "user_hours"
+                  }
+                ]
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "151603712"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Usuário da amostra (pesquise o ID)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 4,
+            "height": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "recommendations_page",
+      "displayName": "Recomendações",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "rec_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Descobrir o próximo jogo\n\nSelecione um usuário no filtro superior. **Somente jogos aprovados** e ainda ausentes do histórico. Dados da amostra Steam 200k; não representam a biblioteca atual da Steam."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "known_games",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "users",
+                  "fields": [
+                    {
+                      "name": "eligible_games",
+                      "expression": "SUM(`eligible_games`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "eligible_games",
+                  "displayName": "Jogos no histórico do modelo",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Jogos no histórico do modelo"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "played",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "users",
+                  "fields": [
+                    {
+                      "name": "played_games",
+                      "expression": "SUM(`played_games`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "played_games",
+                  "displayName": "Jogos com registro de play",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Jogos com registro de play"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "excluded",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "users",
+                  "fields": [
+                    {
+                      "name": "ignored_items",
+                      "expression": "SUM(`ignored_items`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "ignored_items",
+                  "displayName": "Itens ignorados pelo modelo",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Itens ignorados pelo modelo"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "rec_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "recommendations",
+                  "fields": [
+                    {
+                      "name": "dataset_user_id",
+                      "expression": "`dataset_user_id`"
+                    },
+                    {
+                      "name": "rank",
+                      "expression": "`rank`"
+                    },
+                    {
+                      "name": "game_title",
+                      "expression": "`game_title`"
+                    },
+                    {
+                      "name": "method",
+                      "expression": "`method`"
+                    },
+                    {
+                      "name": "score",
+                      "expression": "`score`"
+                    },
+                    {
+                      "name": "explanation",
+                      "expression": "`explanation`"
+                    },
+                    {
+                      "name": "popularity_users",
+                      "expression": "`popularity_users`"
+                    },
+                    {
+                      "name": "store_url",
+                      "expression": "`store_url`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "expression": "`rank`",
+                      "direction": "ASC"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "dataset_user_id",
+                    "displayName": "Usuário"
+                  },
+                  {
+                    "fieldName": "rank",
+                    "displayName": "#",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "game_title",
+                    "displayName": "Jogo"
+                  },
+                  {
+                    "fieldName": "method",
+                    "displayName": "Método"
+                  },
+                  {
+                    "fieldName": "score",
+                    "displayName": "Score",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 4
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "explanation",
+                    "displayName": "Principais motivos"
+                  },
+                  {
+                    "fieldName": "popularity_users",
+                    "displayName": "Usuários da base com o jogo",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "store_url",
+                    "displayName": "Steam",
+                    "link": {
+                      "templatedURL": "{{@}}"
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "10 jogos recomendados — ordem do ranking"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "explain_note",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Por que estes jogos?\n\nAbaixo: até **3 contribuições positivas** e **2 negativas** por recomendação do EASE. São parcelas do score, não prova de gosto ou causalidade. Compra e play entram como presença binária; **horas não são peso do modelo**. Popularidade não recebe motivo individual inventado. O score não é probabilidade."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "recommended_game_selector",
+            "queries": [
+              {
+                "name": "game_options",
+                "query": {
+                  "datasetName": "contributions",
+                  "fields": [
+                    {
+                      "name": "recommended_game",
+                      "expression": "`recommended_game`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "recommended_game",
+                    "queryName": "game_options"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Detalhar recomendação (opcional)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "contributions_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "contributions",
+                  "fields": [
+                    {
+                      "name": "rank",
+                      "expression": "`rank`"
+                    },
+                    {
+                      "name": "recommended_game",
+                      "expression": "`recommended_game`"
+                    },
+                    {
+                      "name": "history_game",
+                      "expression": "`history_game`"
+                    },
+                    {
+                      "name": "direction",
+                      "expression": "`direction`"
+                    },
+                    {
+                      "name": "contribution",
+                      "expression": "`contribution`"
+                    },
+                    {
+                      "name": "purchased",
+                      "expression": "`purchased`"
+                    },
+                    {
+                      "name": "played",
+                      "expression": "`played`"
+                    },
+                    {
+                      "name": "hours",
+                      "expression": "`hours`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "expression": "`rank`",
+                      "direction": "ASC"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "rank",
+                    "displayName": "# indicação",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "recommended_game",
+                    "displayName": "Jogo recomendado"
+                  },
+                  {
+                    "fieldName": "history_game",
+                    "displayName": "Jogo presente no histórico"
+                  },
+                  {
+                    "fieldName": "direction",
+                    "displayName": "Efeito"
+                  },
+                  {
+                    "fieldName": "contribution",
+                    "displayName": "Contribuição ao score",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 5
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "purchased",
+                    "displayName": "Compra registrada"
+                  },
+                  {
+                    "fieldName": "played",
+                    "displayName": "Play registrado"
+                  },
+                  {
+                    "fieldName": "hours",
+                    "displayName": "Horas registradas",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Jogos do histórico que influenciaram cada indicação"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 12,
+            "height": 9
+          }
+        }
+      ]
+    },
+    {
+      "name": "library_page",
+      "displayName": "Comprados e jogados",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "library_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Biblioteca e atividade\n\nO mesmo usuário selecionado na aba Recomendações. **purchase** é registro de aquisição e pode incluir jogos gratuitos; **play** é registro de atividade. Não há datas dos eventos na base. Ausência de play não prova que a pessoa nunca jogou."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "purchased",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "users",
+                  "fields": [
+                    {
+                      "name": "purchased_games",
+                      "expression": "SUM(`purchased_games`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "purchased_games",
+                  "displayName": "Jogos com registro de compra",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Jogos com registro de compra"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "played_library",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "users",
+                  "fields": [
+                    {
+                      "name": "played_games",
+                      "expression": "SUM(`played_games`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "played_games",
+                  "displayName": "Jogos com registro de play",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Jogos com registro de play"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "purchase_only",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "users",
+                  "fields": [
+                    {
+                      "name": "purchase_only",
+                      "expression": "SUM(`purchase_only`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "purchase_only",
+                  "displayName": "Compra sem play na base",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Compra sem play na base"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "hours_chart",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "hours",
+                  "fields": [
+                    {
+                      "name": "game_title",
+                      "expression": "`game_title`"
+                    },
+                    {
+                      "name": "hours",
+                      "expression": "SUM(`hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "hours",
+                  "displayName": "Horas",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "game_title",
+                  "displayName": "Jogo",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "value"
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Até 15 jogos com mais horas registradas"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "library_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "library",
+                  "fields": [
+                    {
+                      "name": "game_title",
+                      "expression": "`game_title`"
+                    },
+                    {
+                      "name": "purchase_label",
+                      "expression": "`purchase_label`"
+                    },
+                    {
+                      "name": "play_label",
+                      "expression": "`play_label`"
+                    },
+                    {
+                      "name": "hours",
+                      "expression": "`hours`"
+                    },
+                    {
+                      "name": "status",
+                      "expression": "`status`"
+                    },
+                    {
+                      "name": "source_titles",
+                      "expression": "`source_titles`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "expression": "`hours`",
+                      "direction": "DESC"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "game_title",
+                    "displayName": "Jogo canônico"
+                  },
+                  {
+                    "fieldName": "purchase_label",
+                    "displayName": "Compra"
+                  },
+                  {
+                    "fieldName": "play_label",
+                    "displayName": "Play"
+                  },
+                  {
+                    "fieldName": "hours",
+                    "displayName": "Horas",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "status",
+                    "displayName": "Registro na base"
+                  },
+                  {
+                    "fieldName": "source_titles",
+                    "displayName": "Títulos originais / edições"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Jogos elegíveis: compra e atividade registradas"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 12,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "ignored_note",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Transparência: itens fora do modelo\n\nEstes registros pertencem ao histórico, mas não viram recomendações. Incluem extras e também jogos legítimos ainda sem mapeamento seguro. Horas são preservadas como contexto."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ignored_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ignored",
+                  "fields": [
+                    {
+                      "name": "source_title",
+                      "expression": "`source_title`"
+                    },
+                    {
+                      "name": "purchase_label",
+                      "expression": "`purchase_label`"
+                    },
+                    {
+                      "name": "play_label",
+                      "expression": "`play_label`"
+                    },
+                    {
+                      "name": "hours",
+                      "expression": "`hours`"
+                    },
+                    {
+                      "name": "app_type",
+                      "expression": "`app_type`"
+                    },
+                    {
+                      "name": "exclusion_reason",
+                      "expression": "`exclusion_reason`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "expression": "`hours`",
+                      "direction": "DESC"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "source_title",
+                    "displayName": "Título original"
+                  },
+                  {
+                    "fieldName": "purchase_label",
+                    "displayName": "Compra"
+                  },
+                  {
+                    "fieldName": "play_label",
+                    "displayName": "Play"
+                  },
+                  {
+                    "fieldName": "hours",
+                    "displayName": "Horas",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "app_type",
+                    "displayName": "Tipo no catálogo"
+                  },
+                  {
+                    "fieldName": "exclusion_reason",
+                    "displayName": "Motivo da exclusão"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Histórico ignorado pelo modelo — catálogo / versões / extras"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ]
+    },
+    {
+      "name": "quality_page",
+      "displayName": "Qualidade e operação",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "widget": {
+            "name": "quality_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# Qualidade e operação\n\nIndicadores da publicação ativa, independentes do usuário selecionado. Candidatos reprovados mantêm a configuração já aprovada. Ranking e explicações são preparados antes da ativação."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "health_recs",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "health",
+                  "fields": [
+                    {
+                      "name": "recommendations",
+                      "expression": "MAX(`recommendations`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "recommendations",
+                  "displayName": "Recomendações publicadas",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Recomendações publicadas"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "health_users",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "health",
+                  "fields": [
+                    {
+                      "name": "users",
+                      "expression": "MAX(`users`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "users",
+                  "displayName": "Usuários atendidos",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Usuários atendidos"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "health_fallback",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "health",
+                  "fields": [
+                    {
+                      "name": "fallback_pct",
+                      "expression": "MAX(`fallback_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "fallback_pct",
+                  "displayName": "Fallback por popularidade (%)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Fallback por popularidade (%)"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "health_release",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "health",
+                  "fields": [
+                    {
+                      "name": "publication_id",
+                      "expression": "`publication_id`"
+                    },
+                    {
+                      "name": "model_algorithm",
+                      "expression": "`model_algorithm`"
+                    },
+                    {
+                      "name": "promotion_decision",
+                      "expression": "`promotion_decision`"
+                    },
+                    {
+                      "name": "created_at",
+                      "expression": "`created_at`"
+                    },
+                    {
+                      "name": "feature_snapshot_id",
+                      "expression": "`feature_snapshot_id`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "expression": "`publication_id`",
+                      "direction": "DESC"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "publication_id",
+                    "displayName": "Publicação"
+                  },
+                  {
+                    "fieldName": "model_algorithm",
+                    "displayName": "Modelo ativo"
+                  },
+                  {
+                    "fieldName": "promotion_decision",
+                    "displayName": "Decisão"
+                  },
+                  {
+                    "fieldName": "created_at",
+                    "displayName": "Preparado em (UTC)"
+                  },
+                  {
+                    "fieldName": "feature_snapshot_id",
+                    "displayName": "Snapshot de features"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Versão ativa e decisão de promoção"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 12,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "quality_metrics_note",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Evidência para a decisão\n\nDelta de NDCG e limite inferior do IC de 95% comparam o candidato com o incumbente na coorte de confirmação. A base é histórica; a confirmação não é um teste externo nem mede satisfação futura. Cobertura abaixo usa o batch completo. Exclusões incluem jogos legítimos ainda sem identificação segura."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "health_metrics",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "health",
+                  "fields": [
+                    {
+                      "name": "publication_id",
+                      "expression": "`publication_id`"
+                    },
+                    {
+                      "name": "ndcg_delta",
+                      "expression": "`ndcg_delta`"
+                    },
+                    {
+                      "name": "ndcg_ci_low",
+                      "expression": "`ndcg_ci_low`"
+                    },
+                    {
+                      "name": "coverage_pct",
+                      "expression": "`coverage_pct`"
+                    },
+                    {
+                      "name": "excluded_pct",
+                      "expression": "`excluded_pct`"
+                    },
+                    {
+                      "name": "max_score_error",
+                      "expression": "`max_score_error`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "expression": "`publication_id`",
+                      "direction": "DESC"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "publication_id",
+                    "displayName": "Publicação"
+                  },
+                  {
+                    "fieldName": "ndcg_delta",
+                    "displayName": "Delta NDCG do candidato",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 5
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "ndcg_ci_low",
+                    "displayName": "Limite inferior IC 95%",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 5
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "coverage_pct",
+                    "displayName": "Catálogo recomendado (%)",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "excluded_pct",
+                    "displayName": "Pares de origem excluídos (%)",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "max_score_error",
+                    "displayName": "Maior erro ao explicar o score",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 9
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Qualidade do candidato e integridade da saída"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 12,
+            "height": 4
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "regularization": 100.0,
+  "seed": 42,
+  "top_k": 10,
+  "max_eval_users": 5000,
+  "min_partition_users": 200,
+  "require_equivalence": false,
+  "promotion_policy": {
+    "min_ndcg_gain": 0.005,
+    "max_recall_loss": 0.005,
+    "max_cohort_ndcg_loss": 0.02,
+    "min_cohort_users": 50,
+    "min_relative_coverage": 0.90,
+    "max_model_bytes": 160000000,
+    "max_fit_evaluate_seconds": 180.0
+  }
+}

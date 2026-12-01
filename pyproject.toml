@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steam-recommendation"
+version = "0.4.0"
+description = "Recomendação colaborativa de jogos, com avaliação e publicação batch"
+requires-python = ">=3.11"
+dependencies = ["numpy==2.2.6", "pandas==2.2.3", "scipy==1.15.3"]
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.5", "ruff==0.11.13", "build==1.2.2.post1"]
+tracking = ["mlflow-skinny==3.16.0"]
+report = ["matplotlib==3.11.2", "reportlab==4.4.9", "pymupdf==1.28.2"]
+
+[project.scripts]
+steam-recommend = "game_rec.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# O Databricks injeta estes objetos no contexto dos notebooks.
+"notebooks/**/*.py" = ["F821"]

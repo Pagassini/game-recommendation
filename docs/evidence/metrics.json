@@ -1,0 +1,254 @@
+{
+  "data": {
+    "source_events": 200000,
+    "source_pairs": 128801,
+    "source_users": 12393,
+    "source_titles": 5153,
+    "eligible_games": 3190,
+    "eligible_pairs": 85343,
+    "excluded_source_pairs": 43453,
+    "merged_edition_pairs": 5
+  },
+  "v2_validation": [
+    {
+      "algorithm": "popularity",
+      "params": {},
+      "validation": {
+        "recall_at_10": 0.23,
+        "ndcg_at_10": 0.12404075943303812,
+        "hit_rate_at_10": 0.23,
+        "catalog_coverage": 0.012966476913345983,
+        "target_in_catalog": 0.994,
+        "evaluated_users": 2000
+      }
+    },
+    {
+      "algorithm": "item_knn",
+      "params": {
+        "neighbors": 40,
+        "shrinkage": 5.0
+      },
+      "validation": {
+        "recall_at_10": 0.383,
+        "ndcg_at_10": 0.2509231813166717,
+        "hit_rate_at_10": 0.383,
+        "catalog_coverage": 0.13851992409867173,
+        "target_in_catalog": 0.994,
+        "evaluated_users": 2000
+      }
+    },
+    {
+      "algorithm": "item_knn",
+      "params": {
+        "neighbors": 40,
+        "shrinkage": 20.0
+      },
+      "validation": {
+        "recall_at_10": 0.3915,
+        "ndcg_at_10": 0.25731924998574834,
+        "hit_rate_at_10": 0.3915,
+        "catalog_coverage": 0.10120177103099304,
+        "target_in_catalog": 0.994,
+        "evaluated_users": 2000
+      }
+    },
+    {
+      "algorithm": "item_knn",
+      "params": {
+        "neighbors": 80,
+        "shrinkage": 5.0
+      },
+      "validation": {
+        "recall_at_10": 0.382,
+        "ndcg_at_10": 0.25295235989340864,
+        "hit_rate_at_10": 0.382,
+        "catalog_coverage": 0.12998102466793168,
+        "target_in_catalog": 0.994,
+        "evaluated_users": 2000
+      }
+    },
+    {
+      "algorithm": "item_knn",
+      "params": {
+        "neighbors": 80,
+        "shrinkage": 20.0
+      },
+      "validation": {
+        "recall_at_10": 0.3935,
+        "ndcg_at_10": 0.2597344961639983,
+        "hit_rate_at_10": 0.3935,
+        "catalog_coverage": 0.09550917141049968,
+        "target_in_catalog": 0.994,
+        "evaluated_users": 2000
+      }
+    },
+    {
+      "algorithm": "ease",
+      "params": {
+        "regularization": 100.0
+      },
+      "validation": {
+        "recall_at_10": 0.498,
+        "ndcg_at_10": 0.33389186081701294,
+        "hit_rate_at_10": 0.498,
+        "catalog_coverage": 0.16635041113219481,
+        "target_in_catalog": 0.994,
+        "evaluated_users": 2000
+      }
+    },
+    {
+      "algorithm": "ease",
+      "params": {
+        "regularization": 500.0
+      },
+      "validation": {
+        "recall_at_10": 0.482,
+        "ndcg_at_10": 0.316366541263848,
+        "hit_rate_at_10": 0.482,
+        "catalog_coverage": 0.11922833649588868,
+        "target_in_catalog": 0.994,
+        "evaluated_users": 2000
+      }
+    }
+  ],
+  "v3_historical_audit": {
+    "ease": {
+      "recall_at_10": 0.5164288084965151,
+      "ndcg_at_10": 0.3887448194894518,
+      "hit_rate_at_10": 0.5164288084965151,
+      "catalog_coverage": 0.1774294670846395,
+      "target_in_catalog": 1.0,
+      "novelty_bits": 7.59920773267192,
+      "evaluated_users": 3013
+    },
+    "frequency": {
+      "recall_at_10": 0.23863259210089613,
+      "ndcg_at_10": 0.130782108343546,
+      "hit_rate_at_10": 0.23863259210089613,
+      "catalog_coverage": 0.014733542319749215,
+      "target_in_catalog": 1.0,
+      "novelty_bits": 6.447538382976189,
+      "evaluated_users": 3013
+    },
+    "cohorts": {
+      "up_to_5_known_games": {
+        "users": 716,
+        "ndcg_at_k": 0.5052039395831976,
+        "recall_at_k": 0.6201117318435754
+      },
+      "6_to_20": {
+        "users": 1478,
+        "ndcg_at_k": 0.39359952429683687,
+        "recall_at_k": 0.5216508795669824
+      },
+      "over_20": {
+        "users": 819,
+        "ndcg_at_k": 0.2781709688271348,
+        "recall_at_k": 0.4163614163614164
+      }
+    }
+  },
+  "v3_confirmation": {
+    "candidate": {
+      "recall_at_10": 0.4791666666666667,
+      "ndcg_at_10": 0.32240854380748385,
+      "hit_rate_at_10": 0.4791666666666667,
+      "catalog_coverage": 0.12727272727272726,
+      "target_in_catalog": 1.0,
+      "novelty_bits": 7.7569977550043,
+      "evaluated_users": 576
+    },
+    "incumbent": {
+      "recall_at_10": 0.4930555555555556,
+      "ndcg_at_10": 0.3268836949170907,
+      "hit_rate_at_10": 0.4930555555555556,
+      "catalog_coverage": 0.11128526645768025,
+      "target_in_catalog": 1.0,
+      "novelty_bits": 7.61187540822559,
+      "evaluated_users": 576
+    }
+  },
+  "v3_rejected_candidate": {
+    "algorithm": "ease_content_hybrid",
+    "params": {
+      "regularization": 50.0,
+      "content_weight": 0.15
+    }
+  },
+  "v3_promotion": {
+    "approved": false,
+    "checks": {
+      "minimum_ndcg_gain": false,
+      "positive_confidence_interval": false,
+      "recall_noninferiority": false,
+      "catalog_coverage": true,
+      "model_memory": true,
+      "runtime": true,
+      "cohort_up_to_5_known_games": true,
+      "cohort_6_to_20": true,
+      "cohort_over_20": true
+    },
+    "comparison": {
+      "ndcg_delta": -0.004475151109606832,
+      "ndcg_delta_ci_low": -0.013598179216541407,
+      "ndcg_delta_ci_high": 0.003947089859243387
+    },
+    "policy": {
+      "min_ndcg_gain": 0.005,
+      "max_recall_loss": 0.005,
+      "max_cohort_ndcg_loss": 0.02,
+      "min_cohort_users": 50,
+      "min_relative_coverage": 0.9,
+      "max_model_bytes": 160000000,
+      "max_fit_evaluate_seconds": 180.0
+    },
+    "candidate_cohorts": {
+      "up_to_5_known_games": {
+        "users": 191,
+        "ndcg_at_k": 0.40905979813290905,
+        "recall_at_k": 0.5602094240837696
+      },
+      "6_to_20": {
+        "users": 203,
+        "ndcg_at_k": 0.31576258915493616,
+        "recall_at_k": 0.4729064039408867
+      },
+      "over_20": {
+        "users": 182,
+        "ndcg_at_k": 0.2388851329190824,
+        "recall_at_k": 0.4010989010989011
+      }
+    },
+    "incumbent_cohorts": {
+      "up_to_5_known_games": {
+        "users": 191,
+        "ndcg_at_k": 0.4028793370304772,
+        "recall_at_k": 0.5759162303664922
+      },
+      "6_to_20": {
+        "users": 203,
+        "ndcg_at_k": 0.32221375232602023,
+        "recall_at_k": 0.47783251231527096
+      },
+      "over_20": {
+        "users": 182,
+        "ndcg_at_k": 0.25233880866615915,
+        "recall_at_k": 0.4230769230769231
+      }
+    },
+    "decision": "retain_incumbent"
+  },
+  "batch": {
+    "rows": 123930,
+    "users": 12393,
+    "fallback_fraction": 0.07681755829903979,
+    "catalog_coverage": 0.33197492163009407
+  },
+  "sources": {
+    "steam200k": "https://www.kaggle.com/datasets/tamber/steam-video-games",
+    "registry": "https://www.kaggle.com/datasets/nikdavis/steam-store-games",
+    "pics": "https://github.com/Austrum-lab/steam-appdb",
+    "paper": "https://arxiv.org/abs/1905.03375"
+  },
+  "limitations": "Comparações v2 e v3 usam populações diferentes. Auditoria histórica reutilizada; não é avaliação temporal ou teste externo novo."
+}

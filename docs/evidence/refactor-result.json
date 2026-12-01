@@ -1,0 +1,67 @@
+{
+  "version": "0.4.0",
+  "algorithm": "ease",
+  "job_name": "game-recommendation-dev",
+  "obsolete_job_definitions_exported_and_removed": 4,
+  "job_validation": {
+    "persistent_jobs": 1,
+    "name": "game-recommendation-dev",
+    "tasks": [
+      "prepare_features",
+      "train_evaluate",
+      "batch_recommend",
+      "publish"
+    ],
+    "scheduled": false
+  },
+  "migration_equivalence": {
+    "pairs": 123930,
+    "differences": 0,
+    "max_score_difference": 0.0
+  },
+  "normal_run_validated": true,
+  "legacy_ease_rollback_preflight": {
+    "validated": true,
+    "applied": false,
+    "target_audit": [
+      123930,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "normal_promotion_decision": "retain_incumbent",
+  "batch": {
+    "rows": 123930,
+    "users": 12393,
+    "confirmed_game_fraction": 1.0
+  },
+  "release_audit": {
+    "active_pointer": "1",
+    "explanations": "123930",
+    "contribution_terms": "265348",
+    "score_mismatches": "0",
+    "absent_history": "0",
+    "missing_history_pairs": "0",
+    "extra_history_pairs": "0",
+    "history_hours_mismatches": "0",
+    "monitoring_records": "1"
+  },
+  "dashboard_audit": {
+    "recommendations": "123930",
+    "users": "12393",
+    "publications": "1",
+    "missing_explanations": "0",
+    "score_mismatches": "0",
+    "non_games": "0",
+    "popularity_recommendations": "9520",
+    "library_pairs": "85343",
+    "owned_recommendations": "0",
+    "absent_history": "0",
+    "invented_fallback_terms": "0",
+    "negative_terms": "60301"
+  },
+  "dashboard_visual_review": false,
+  "notes": "Aggregated evidence only. Historical metrics do not establish future user satisfaction."
+}

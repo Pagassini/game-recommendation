@@ -1,0 +1,23 @@
+{
+  "events": {
+    "source": "https://www.kaggle.com/datasets/tamber/steam-video-games",
+    "download_url": "https://www.kaggle.com/api/v1/datasets/download/tamber/steam-video-games",
+    "member": "steam-200k.csv",
+    "path": "steam/steam-200k.csv",
+    "sha256": "2464a568e9b6b007d13d34e2e3a6c8de00e5e7443f4913155f365aaa328c2874"
+  },
+  "historical": {
+    "source": "https://www.kaggle.com/datasets/nikdavis/steam-store-games",
+    "download_url": "https://www.kaggle.com/api/v1/datasets/download/nikdavis/steam-store-games",
+    "member": "steam.csv",
+    "path": "catalog/steam-store-2019.csv",
+    "sha256": "783087562c9bab27faf7c4c1c8040269489ab2fc2054549971be01eb6c007f99"
+  },
+  "apps": {
+    "source": "https://github.com/Austrum-lab/steam-appdb",
+    "download_url": "https://raw.githubusercontent.com/Austrum-lab/steam-appdb/7b36fbc4a150f4816ca1451c5a3defa0f3d10239/data/all.json",
+    "commit": "7b36fbc4a150f4816ca1451c5a3defa0f3d10239",
+    "path": "catalog/steam-apps-6beb7d0b6c123beb.json",
+    "sha256": "6beb7d0b6c123beba97a4cb7d3a576a1015cfe901170feb2c46b01b010cbc03d"
+  }
+}
